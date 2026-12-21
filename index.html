@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レシピさがし</title>
+<meta name="claude:search" content="食材を選ぶか入力して、料理家のレシピを検索するページです。結果は外部の検索ページで開きます。">
+<style>
+:root{--bg:#fbf7f0;--fg:#2b2622;--card:#fff;--line:#d8cfc2;--ac:#c2491d;--sub:#6b625a}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1a18;--fg:#f0ebe4;--card:#2a2724;--line:#47413b;--ac:#e8764a;--sub:#b3aaa0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif;padding:16px}
+main{max-width:560px;margin:auto}h1{font-size:22px;margin:4px 0 12px}h2{font-size:15px;margin:20px 0 8px}
+button,input,a.go{font:inherit;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:0 14px}
+.chips button.del{border:1px dashed var(--ac)}.tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.tools button{padding:0 14px;color:var(--sub)}
+.chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+form{display:flex;gap:8px;margin-top:10px}input{flex:1;min-width:0;padding:0 12px}form button{padding:0 16px}
+#now{margin:16px 0 8px;font-weight:700}
+a.go{display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:10px;text-decoration:none;font-weight:700;border:2px solid var(--ac);padding:8px}
+a.go[aria-disabled=true]{opacity:.4;pointer-events:none}
+a.go.main{background:var(--ac);color:#fff}.note{font-size:12px;color:var(--sub)}
+#clear{padding:0 16px;color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+<h1>レシピさがし</h1>
+<h2>食材をえらぶ</h2>
+<div class="chips" id="chips"></div>
+<p class="tools"><button type="button" id="edit">食材を整理する</button><button type="button" id="reset" hidden>最初の食材を戻す</button></p>
+<form id="f"><input id="t" placeholder="ほかの食材" aria-label="ほかの食材" autocomplete="off"><button>追加</button></form>
+<p id="now" aria-live="polite"></p>
+<a class="go main" id="all" target="_blank" rel="noopener">2人まとめて探す</a>
+<h2>リュウジさんのレシピ</h2>
+<a class="go" id="r1" target="_blank" rel="noopener">バズレシピ.comの中を探す</a>
+<a class="go" id="r2" target="_blank" rel="noopener">YouTubeの動画を探す</a>
+<h2>長谷川あかりさんのレシピ</h2>
+<a class="go" id="h1" target="_blank" rel="noopener">レシピをウェブで探す</a>
+<button id="clear">選び直す</button>
+<p class="note">非公式のアプリです。料理家ご本人や各サイトとは関係ありません。レシピは検索先のページでご覧ください。</p>
+</main>
+<script>
+const base=["鶏肉","豚肉","ひき肉","鮭","卵","豆腐","キャベツ","白菜","大根","にんじん","玉ねぎ","じゃがいも","ピーマン","なす","トマト","きのこ","パスタ"];
+const $=id=>document.getElementById(id);
+let sel=[],extra=[],hidden=[],edit=false;
+try{const s=JSON.parse(localStorage.getItem("fridge")||"{}");sel=s.sel||[];extra=s.extra||[];hidden=s.hidden||[];
+  if(s.v!==2){extra=extra.filter(x=>x!=="エリンギ");sel=sel.map(x=>x==="鶏むね肉"||x==="鶏もも肉"?"鶏肉":x)}}catch(e){}
+sel=[...new Set(sel)].filter(x=>(base.includes(x)&&!hidden.includes(x))||extra.includes(x));
+function draw(){
+  const c=$("chips");c.textContent="";
+  [...base.filter(n=>!hidden.includes(n)),...extra].forEach(n=>{
+    const b=document.createElement("button");b.type="button";
+    if(edit){b.textContent=n+" ×";b.className="del";b.setAttribute("aria-label",n+"を消す");
+      b.onclick=()=>{if(base.includes(n))hidden.push(n);else extra=extra.filter(x=>x!==n);sel=sel.filter(x=>x!==n);draw()}}
+    else{b.textContent=n;b.setAttribute("aria-pressed",sel.includes(n));
+      b.onclick=()=>{sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n];draw()}}
+    c.append(b);
+  });
+  $("edit").textContent=edit?"完了":"食材を整理する";
+  $("reset").hidden=!(edit&&hidden.length);
+  $("now").textContent=sel.length?"えらんだ食材："+sel.join("、"):"食材をえらんでください";
+  const q=sel.join(" "),e=encodeURIComponent;
+  const urls={all:"https://www.google.com/search?q="+e("(リュウジ OR 長谷川あかり) レシピ "+q),
+    r1:"https://www.google.com/search?q="+e("site:bazurecipe.com "+q),
+    r2:"https://www.youtube.com/channel/UCW01sMEVYQdhcvkrhbxdBpw/search?query="+e(q),
+    h1:"https://www.google.com/search?q="+e("長谷川あかり レシピ "+q)};
+  for(const id in urls){const a=$(id);
+    if(sel.length){a.href=urls[id];a.removeAttribute("aria-disabled")}
+    else{a.removeAttribute("href");a.setAttribute("aria-disabled","true")}}
+  try{localStorage.setItem("fridge",JSON.stringify({v:2,sel,extra,hidden}))}catch(e){}
+}
+$("f").onsubmit=ev=>{ev.preventDefault();const v=$("t").value.trim();if(!v)return;
+  hidden=hidden.filter(x=>x!==v);
+  if(!base.includes(v)&&!extra.includes(v))extra.push(v);
+  if(!sel.includes(v))sel.push(v);$("t").value="";draw()};
+$("edit").onclick=()=>{edit=!edit;draw()};
+$("reset").onclick=()=>{hidden=[];draw()};
+$("clear").onclick=()=>{sel=[];draw()};
+draw();
+</script>
+</body>
+</html>

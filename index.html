@@ -19,6 +19,7 @@ form{display:flex;gap:8px;margin-top:10px}input{flex:1;min-width:0;padding:0 12p
 a.go{display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:10px;text-decoration:none;font-weight:700;border:2px solid var(--ac);padding:8px}
 a.go[aria-disabled=true]{opacity:.4;pointer-events:none}
 a.go.main{background:var(--ac);color:#fff}.note{font-size:12px;color:var(--sub)}
+@media(min-width:600px){main{max-width:720px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}}
 #clear{padding:0 16px;color:var(--sub)}
 </style>
 </head>
@@ -30,17 +31,23 @@ a.go.main{background:var(--ac);color:#fff}.note{font-size:12px;color:var(--sub)}
 <p class="tools"><button type="button" id="edit">食材を整理する</button><button type="button" id="reset" hidden>最初の食材を戻す</button></p>
 <form id="f"><input id="t" placeholder="ほかの食材" aria-label="ほかの食材" autocomplete="off"><button>追加</button></form>
 <p id="now" aria-live="polite"></p>
-<a class="go main" id="all" target="_blank" rel="noopener">2人まとめて探す</a>
+<div class="cols">
+<section>
 <h2>リュウジさんのレシピ</h2>
 <a class="go" id="r1" target="_blank" rel="noopener">バズレシピ.comの中を探す</a>
 <a class="go" id="r2" target="_blank" rel="noopener">YouTubeの動画を探す</a>
+</section>
+<section>
 <h2>長谷川あかりさんのレシピ</h2>
 <a class="go" id="h1" target="_blank" rel="noopener">レシピをウェブで探す</a>
+</section>
+</div>
+<a class="go main" id="all" target="_blank" rel="noopener">お二人まとめて探す</a>
 <button id="clear">選び直す</button>
 <p class="note">非公式のアプリです。料理家ご本人や各サイトとは関係ありません。レシピは検索先のページでご覧ください。</p>
 </main>
 <script>
-const base=["鶏肉","豚肉","ひき肉","鮭","卵","豆腐","キャベツ","白菜","大根","にんじん","玉ねぎ","じゃがいも","ピーマン","なす","トマト","きのこ","パスタ"];
+const base=["鶏肉","豚肉","ひき肉","鮭","卵","豆腐","キャベツ","白菜","大根","にんじん","玉ねぎ","長ネギ","じゃがいも","ピーマン","なす","トマト","きのこ","パスタ"];
 const $=id=>document.getElementById(id);
 let sel=[],extra=[],hidden=[],edit=false;
 try{const s=JSON.parse(localStorage.getItem("fridge")||"{}");sel=s.sel||[];extra=s.extra||[];hidden=s.hidden||[];

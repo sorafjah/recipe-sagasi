@@ -18,7 +18,7 @@ form{display:flex;gap:8px;margin-top:10px}input{flex:1;min-width:0;padding:0 12p
 #now{margin:16px 0 8px;font-weight:700}
 a.go{display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:10px;text-decoration:none;font-weight:700;border:2px solid var(--ac);padding:8px}
 a.go[aria-disabled=true]{opacity:.4;pointer-events:none}
-a.go.main{background:var(--ac);color:#fff}.note{font-size:12px;color:var(--sub)}
+.both{border-top:1px solid var(--line);margin-top:14px;padding-top:18px;display:flex;justify-content:center}a.go.sub{border:1px solid var(--line);background:transparent;color:var(--sub);font-weight:400;padding:0 24px}.note{font-size:12px;color:var(--sub)}
 @media(min-width:600px){main{max-width:720px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}}
 #clear{padding:0 16px;color:var(--sub)}
 </style>
@@ -42,7 +42,7 @@ a.go.main{background:var(--ac);color:#fff}.note{font-size:12px;color:var(--sub)}
 <a class="go" id="h1" target="_blank" rel="noopener">レシピをウェブで探す</a>
 </section>
 </div>
-<a class="go main" id="all" target="_blank" rel="noopener">お二人まとめて探す</a>
+<div class="both"><a class="go sub" id="all" target="_blank" rel="noopener">お二人まとめて探す</a></div>
 <button id="clear">選び直す</button>
 <p class="note">非公式のアプリです。料理家ご本人や各サイトとは関係ありません。レシピは検索先のページでご覧ください。</p>
 </main>
